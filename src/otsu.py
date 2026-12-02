@@ -7,29 +7,29 @@ IEEE Trans. Systems, Man, and Cybernetics, SMC-9(1), pp. 62-66, 1979.
 
 import numpy as np
 
-
 class OtsuThreshold:
     """
-    Two-class global threshold for an 8-bit grayscale image.
+    Otsu's method (Otsu, 1979): a two-class global threshold for an 8-bit
+    grayscale image, computed from the gray-level histogram.
 
-    The method splits the gray levels at a threshold k into two classes and
+    Otsu's method splits the gray levels at a threshold k into two classes and
     picks the k that makes the classes as separated as possible.
 
-        C0 = levels 0..k        (background)
-        C1 = levels k+1..255    (object)
+        C0 = levels 0..k (background)
+        C1 = levels k+1..255 (object)
 
     Level k itself goes to C0, so the final mask is image > k*. The paper
     numbers levels 1..L; here they are 0..255, which only shifts the labels.
 
-    Flow of the method
-    ------------------
+    Steps of Otsu's method
+    ----------------------
     1. Histogram to probabilities (Eq. 1)
-           p_i = n_i / N,   sum of p_i = 1
+        p_i = n_i / N, sum of p_i = 1
 
     2. Cumulative moments for every k (Eqs. 6-8)
-           omega(k) = sum_{i=0..k} p_i          fraction of pixels in C0
-           mu(k)    = sum_{i=0..k} i * p_i      first-order cumulative moment
-           mu_T     = mu(255)                   mean gray level of the image
+           omega(k) = sum_{i=0..k} p_i  fraction of pixels in C0
+           mu(k) = sum_{i=0..k} i * p_i first-order cumulative moment
+           mu_T = mu(255) mean gray level of the image
 
     3. Total variance, the same for every k (Eq. 15)
            sigma_T^2 = sum_i (i - mu_T)^2 * p_i
@@ -41,11 +41,11 @@ class OtsuThreshold:
 
     5. Optimal threshold and separability (Eqs. 17, 19)
            k*   = argmax_k sigma_B^2(k)
-           eta* = sigma_B^2(k*) / sigma_T^2,    0 <= eta* <= 1
+           eta* = sigma_B^2(k*) / sigma_T^2, 0 <= eta* <= 1
 
     6. Class statistics at k* (Eqs. 2-5)
-           omega_0 = omega(k*)                  omega_1 = 1 - omega_0
-           mu_0    = mu(k*) / omega_0           mu_1    = (mu_T - mu(k*)) / omega_1
+           omega_0 = omega(k*)   omega_1 = 1 - omega_0
+           mu_0    = mu(k*) / omega_0  mu_1 = (mu_T - mu(k*)) / omega_1
 
     Attributes (set by fit)
     -----------------------
